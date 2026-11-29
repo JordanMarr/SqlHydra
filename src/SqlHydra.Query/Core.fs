@@ -68,7 +68,7 @@ module FQ =
         if tbl.Schema = "" then tbl.Name
         else $"%s{tbl.Schema}.%s{tbl.Name}"
 
-/// Represents a collection that must contain at least on item.
+/// Represents a collection that must contain at least one item.
 module AtLeastOne =
     [<NoComparison>]
     type AtLeastOne<'T> = private { Items : 'T seq }
