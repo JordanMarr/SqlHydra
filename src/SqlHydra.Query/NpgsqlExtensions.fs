@@ -474,5 +474,5 @@ type SelectBuilder<'Selected, 'Mapped> with
     /// Adds FOR UPDATE. PostgreSQL-only.
     [<CustomOperation("forUpdate", MaintainsVariableSpace = true)>]
     member this.ForUpdate (state: QuerySource<'T, SelectQueryIR>) =
-        QuerySource<'T, SelectQueryIR>({ state.Query with ForUpdate = true }, state.TableMappings)
+        QuerySource<'T, SelectQueryIR>({ state.Query with Lock = Some LockClause.forUpdate }, state.TableMappings)
 
