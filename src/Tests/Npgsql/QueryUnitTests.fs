@@ -829,6 +829,16 @@ let ``distinctOn emits DISTINCT ON (col)`` () =
     sql.Contains("DISTINCT ON (\"a\".\"city\")") =! true
 
 [<Test>]
+let ``forUpdate emits FOR UPDATE`` () =
+    let sql =
+        select {
+            for a in person.address do
+            forUpdate
+        }
+        |> toSql
+    sql.EndsWith("FOR UPDATE") =! true
+
+[<Test>]
 let ``whereExists wraps subquery in EXISTS`` () =
     let sub =
         select {

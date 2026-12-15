@@ -159,6 +159,8 @@ and [<NoComparison>] SelectQueryIR = {
     IsCount: bool
     /// Options for the command executing the query.
     CommandOptions: CommandOptions
+    /// FOR UPDATE flag (PostgreSQL). When true, adds FOR UPDATE to the query.
+    ForUpdate: bool
 }
 
 /// Helpers for composing WhereClause values.
@@ -197,6 +199,7 @@ module SelectQueryIR =
         DistinctOn = []
         IsCount = false
         CommandOptions = CommandOptions.Default
+        ForUpdate = false
     }
 
 // ─── Insert-related types ───

@@ -471,3 +471,8 @@ type SelectBuilder<'Selected, 'Mapped> with
               Condition = WhereClause.RawWhere("true", [||]) }
         QuerySource<'T, SelectQueryIR>({ ir with Joins = ir.Joins @ [joinClause] }, state.TableMappings)
 
+    /// Adds FOR UPDATE. PostgreSQL-only.
+    [<CustomOperation("forUpdate", MaintainsVariableSpace = true)>]
+    member this.ForUpdate (state: QuerySource<'T, SelectQueryIR>) =
+        QuerySource<'T, SelectQueryIR>({ state.Query with ForUpdate = true }, state.TableMappings)
+

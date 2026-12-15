@@ -33,6 +33,9 @@ type SqlEmitterBase() =
     /// Emit LIMIT/OFFSET pagination. Override for provider-specific syntax.
     abstract EmitPagination: skip: int option * take: int option * sb: StringBuilder * collector: ParameterCollector -> unit
 
+    /// Emit FOR UPDATE clause. Override for provider-specific syntax.
+    abstract EmitForUpdate: forUpdate: bool * sb: StringBuilder -> unit
+
     /// Emit the identity-returning portion of an INSERT. Returns empty string if not applicable.
     abstract EmitInsertIdentity: identityField: string -> string
 
@@ -364,6 +367,9 @@ type SqlEmitterBase() =
         // PAGINATION
         this.EmitPagination(ir.Skip, ir.Take, sb, collector)
 
+        // FOR UPDATE
+        this.EmitForUpdate(ir.ForUpdate, sb)
+
         sb.ToString()
 
     /// Emits a single-row INSERT.
@@ -521,6 +527,10 @@ type SqlEmitterBase() =
             let paramName = collector.Add(box s)
             sb.Append($" OFFSET {paramName}") |> ignore
         | None -> ()
+
+    /// Default FOR UPDATE emission. Appends "FOR UPDATE" if the flag is true.
+    default _.EmitForUpdate(forUpdate: bool, sb: StringBuilder) =
+        if forUpdate then sb.Append(" FOR UPDATE") |> ignore
 
     /// Default LIKE: case-insensitive via LOWER() on both sides
     default _.EmitLike(quotedCol, paramName) = $"LOWER({quotedCol}) like LOWER({paramName})"
