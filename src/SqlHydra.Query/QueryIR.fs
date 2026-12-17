@@ -62,6 +62,26 @@ type SelectColumn =
     /// Pass `[||]` when there are no parameters (e.g. `COUNT(*)`).
     | RawColumn of fragment: string * parameters: obj[]
 
+/// Row-locking strength (PostgreSQL). More cases (ForNoKeyUpdate, ForShare, ForKeyShare) can be added as needed.
+type LockStrength =
+    | ForUpdate
+
+/// Behavior when a row is already locked (PostgreSQL). More cases (NoWait, SkipLocked) can be added as needed.
+type LockWait =
+    /// Default: block until the lock is available.
+    | Wait
+
+/// A row-locking clause (PostgreSQL), e.g. FOR UPDATE.
+/// Construct via the `LockClause` module so that new fields can be added without breaking callers.
+type LockClause = {
+    Strength: LockStrength
+    Wait: LockWait
+}
+
+module LockClause =
+    /// FOR UPDATE (blocking).
+    let forUpdate = { Strength = ForUpdate; Wait = Wait }
+
 // ─── Mutually recursive types ───
 // SqlValue, WhereClause, JoinClause, and SelectQueryIR reference each other.
 
@@ -159,8 +179,8 @@ and [<NoComparison>] SelectQueryIR = {
     IsCount: bool
     /// Options for the command executing the query.
     CommandOptions: CommandOptions
-    /// FOR UPDATE flag (PostgreSQL). When true, adds FOR UPDATE to the query.
-    ForUpdate: bool
+    /// Row-locking clause (PostgreSQL), e.g. FOR UPDATE. None = no locking clause.
+    Lock: LockClause option
 }
 
 /// Helpers for composing WhereClause values.
@@ -199,7 +219,7 @@ module SelectQueryIR =
         DistinctOn = []
         IsCount = false
         CommandOptions = CommandOptions.Default
-        ForUpdate = false
+        Lock = None
     }
 
 // ─── Insert-related types ───
